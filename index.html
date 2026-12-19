@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Throwback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2643e9,#111a57);--panel:light-dark(#1b33c2,#0b1242);--line:light-dark(#4c64ff,#2a3794);--ink:#fff;--soft:light-dark(#d9e0ff,#aeb9f0);--acc:#ffd23f;--paper:#fffdf8;--pink:#ff6b8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+a{color:var(--acc)}
+button,input,select{font:inherit}
+button{cursor:pointer;border-radius:12px;min-height:44px;padding:0 18px;font-weight:700;background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+button.go{background:var(--acc);color:#1a1a2e;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.muted{color:var(--soft)}
+[hidden]{display:none!important}
+.back{background:transparent;border:0;color:var(--soft);padding:0 4px;font-weight:500;min-height:44px;font-size:16px}
+.back:hover{color:var(--ink)}
+.pol{background:var(--paper);padding:10px 10px 0;border-radius:4px;box-shadow:0 10px 30px #0006;color:#1a1a2e}
+.pol img{display:block;width:100%;object-fit:cover;background:#ddd;border-radius:2px}
+.pol .hand{font-size:28px;text-align:center;padding:4px 0 6px;line-height:1.1}
+.card{background:var(--panel);border-radius:18px;padding:20px}
+.card h3{font-size:20px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:22px;height:26px;background:var(--paper);border-radius:2px;transform:rotate(-8deg);box-shadow:inset 0 -10px 0 3px var(--acc)}
+nav{display:flex;gap:8px}
+nav button[aria-current=true]{background:var(--acc);color:#1a1a2e;border-color:var(--acc)}
+#net{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--panel)}
+</style>
+<header>
+  <span class="logo"><i></i>Throwback</span>
+  <span id="net" hidden></span>
+  <nav id="nav" hidden><button data-go="photos">Photos</button><button data-go="lobby">Game</button></nav>
+</header>
+
+<style>
+#home .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:30px 0 60px}
+#home h1{font-size:clamp(36px,6vw,58px)}
+#home p{font-size:18px;color:var(--soft);max-width:34em}
+.stack{position:relative;height:420px}
+.stack .pol{position:absolute;width:56%}
+.stack .pol svg{display:block;width:100%;aspect-ratio:1}
+.stack .a{left:2%;top:40px;transform:rotate(-9deg)}
+.stack .b{left:24%;top:0;transform:rotate(4deg);z-index:2}
+.stack .c{left:42%;top:110px;transform:rotate(12deg);z-index:3}
+.choices{display:grid;gap:14px;margin-top:26px;max-width:460px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 20px;text-align:start;min-height:76px}
+.choice b{font-size:20px}.choice span{font-weight:400;font-size:15px;opacity:.85}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:0 0 60px}
+.steps div{background:var(--panel);border-radius:16px;padding:18px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#home .hero{grid-template-columns:minmax(0,1fr)}.stack{height:300px;order:-1}.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="home" class="view wrap">
+  <div class="hero">
+    <div>
+      <h1>Put your family's photos in order.</h1>
+      <p>Each player builds their own timeline of family photos. On your turn, decide if the mystery photo goes before, after or between the ones you have. Get it wrong and someone else might steal it.</p>
+      <div class="choices">
+        <button class="choice go" id="hostBtn"><b>Host on the big screen</b><span>Run the game on a TV or laptop</span></button>
+        <button class="choice" id="joinBtn"><b>Join on my phone</b><span>Play along with everyone else</span></button>
+      </div>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div class="pol a"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f2a65a"/><circle cx="72" cy="30" r="12" fill="#ffe08a"/><path d="M0 75 Q30 50 60 72 T100 66 V100 H0Z" fill="#b5563c"/></svg><div class="hand">1987</div></div>
+      <div class="pol b"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7fc8f8"/><path d="M0 70 Q50 55 100 70 V100 H0Z" fill="#f5e3b3"/><circle cx="38" cy="58" r="7" fill="#3a3a5a"/><rect x="32" y="64" width="12" height="20" rx="5" fill="#ff6b8f"/><circle cx="60" cy="56" r="8" fill="#3a3a5a"/><rect x="53" y="63" width="14" height="22" rx="6" fill="#2643e9"/></svg><div class="hand">1994</div></div>
+      <div class="pol c"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3b2a5c"/><rect x="20" y="40" width="60" height="45" rx="3" fill="#ffd23f"/><rect x="47" y="25" width="6" height="15" fill="#fff"/><path d="M50 14 q4 6 0 11 q-4-5 0-11" fill="#ff8a3d"/><rect x="20" y="58" width="60" height="6" fill="#ff6b8f"/></svg><div class="hand">?</div></div>
+    </div>
+  </div>
+  <div class="steps">
+    <div><b>Start with one</b>Everyone gets one face-up photo with its year to start their timeline, plus 2 tokens.</div>
+    <div><b>Place it</b>On your turn, put the mystery photo before, after or between your photos. Right spot? You keep it.</div>
+    <div><b>Steal it</b>Think they got it wrong? Spend a token to pick a different spot. If you're right and they're wrong, it's yours.</div>
+    <div><b>Win</b>Guess the exact year on your turn for a bonus token. First to fill their timeline wins.</div>
+  </div>
+</main>
+
+<style>
+#photos{padding-bottom:60px}
+.libhead{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:10px 0 20px}
+.libhead h2{font-size:clamp(30px,4vw,44px);margin-inline-end:auto}
+.how{margin-bottom:26px}
+.how ol{margin:6px 0 0;padding-inline-start:22px;display:grid;gap:4px}
+.how code{background:#0003;padding:1px 6px;border-radius:5px}
+.yearblock{margin-bottom:28px}
+.yearblock h3{font-family:Caveat,cursive;font-size:44px;color:var(--acc);margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.grid .pol{padding-bottom:8px}
+.grid .pol img{aspect-ratio:1}
+.grid .cap{font-size:14px;padding:4px 2px 0;overflow-wrap:anywhere}
+.empty{padding:30px;text-align:center;color:var(--soft)}
+</style>
+<main id="photos" class="view wrap" hidden>
+  <button class="back" data-back="home">← Back</button>
+  <div class="libhead">
+    <h2>Your photos</h2>
+    <span id="libCount" class="muted"></span>
+    <button id="reload">Check for new photos</button>
+    <button class="go" data-go="lobby">Set up the game</button>
+  </div>
+  <div class="card how">
+    <h3>Adding photos</h3>
+    <ol>
+      <li>On your computer, make a folder named with the year, like <code>1994</code>, and put that year's photos in it.</li>
+      <li>Open the <a id="upLink" href="#" target="_blank" rel="noopener">photos folder on GitHub</a>, choose <b>Add file → Upload files</b>, drag the year folder in, and click <b>Commit changes</b>.</li>
+      <li>Wait about a minute, then click <b>Check for new photos</b> here.</li>
+    </ol>
+    <p class="muted" style="margin:10px 0 0;font-size:15px">Use JPEG or PNG. A file name like <code>Lake Powell.jpg</code> shows as the caption at the reveal. iPhone HEIC photos won't show; export them as JPEG first.</p>
+  </div>
+  <div id="libStatus" class="muted" aria-live="polite"></div>
+  <div id="years"></div>
+</main>
+
+<style>
+#lobby{padding-bottom:60px}
+.lob{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:4px}
+.lob h2{font-size:clamp(32px,4.5vw,50px);margin-bottom:10px}
+.joinbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:20px}
+#qr{background:#fff;border-radius:14px;padding:10px;width:180px;height:180px}
+#qr svg{display:block;width:100%;height:100%}
+.code{font-size:clamp(48px,7vw,76px);font-weight:800;letter-spacing:8px;color:var(--acc);line-height:1}
+.joinbox p{margin:6px 0 0;font-size:17px;overflow-wrap:anywhere}
+.plist{display:flex;flex-wrap:wrap;gap:10px;min-height:52px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--paper);color:#1a1a2e;border-radius:999px;padding:6px 6px 6px 14px;font-weight:700;font-size:18px}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:#2fbf71}
+.chip .dot.off{background:#b9b9c9}
+.chip .dot.loc{background:var(--pink)}
+.chip button{min-height:32px;width:32px;padding:0;border-radius:50%;background:#ececf4;color:#1a1a2e;border:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 160px}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+#startBtn{width:100%;min-height:64px;font-size:22px;margin-top:18px}
+#lobbyMsg{margin-top:10px;color:var(--acc);min-height:1.5em}
+@media(max-width:800px){.lob{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.joinbox{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="lobby" class="view wrap" hidden>
+  <button class="back" data-back="photos">← Back to photos</button>
+  <div class="lob">
+    <div>
+      <h2>Who's playing?</h2>
+      <div class="joinbox">
+        <div id="qr" aria-label="QR code to join"></div>
+        <div><span class="muted">Game code</span><div class="code" id="codeBig">····</div><p>Scan the code, or open <b id="joinUrl"></b> on your phone and tap <b>Join on my phone</b>.</p></div>
+      </div>
+      <div class="card">
+        <h3>Players <span id="pCount" class="muted" style="font-weight:400"></span></h3>
+        <div class="plist" id="plist"></div>
+        <form class="row" id="addLocal" style="margin-top:14px">
+          <input id="localName" maxlength="20" placeholder="Add someone without a phone" aria-label="Name of a player without a phone">
+          <button type="submit">Add</button>
+        </form>
+        <p class="muted" style="font-size:14px;margin:8px 0 0">Players you add here tell you their move; you tap it in on this screen.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Game settings</h3>
+      <div class="set">
+        <label for="optGoal">Photos to win</label>
+        <select id="optGoal"><option value="5">5</option><option value="8">8</option><option value="10" selected>10</option><option value="15">15</option></select>
+        <label for="optPlace">Time to place</label>
+        <select id="optPlace"><option value="0" selected>No timer</option><option value="30">30 seconds</option><option value="60">1 minute</option></select>
+        <label for="optSteal">Time to steal</label>
+        <select id="optSteal"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="25">25 seconds</option></select>
+      </div>
+      <p class="muted" id="eligible" style="margin:14px 0 0"></p>
+      <button class="go" id="startBtn">Start the game</button>
+      <div id="lobbyMsg" aria-live="polite"></div>
+      <button class="back" id="newCode" style="margin-top:6px">Get a new game code</button>
+    </div>
+  </div>
+</main>
+
+<style>
+#game{padding-bottom:40px}
+.gtop{display:flex;align-items:center;gap:16px;margin:0 0 16px;flex-wrap:wrap}
+.gtop div{margin-inline-end:auto}
+.gtop h2{font-size:clamp(28px,4vw,44px)}
+.gtop p{margin:4px 0 0;font-size:19px;color:var(--soft)}
+.timer{width:72px;height:72px;border-radius:50%;background:var(--acc);color:#1a1a2e;display:grid;place-items:center;font-size:32px;font-weight:800}
+.timer.low{background:var(--pink);color:#fff}
+.gmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:28px;align-items:start}
+.myst{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:center}
+.stage{position:relative}
+.stage .pol{transform:rotate(-2deg);padding:12px 12px 0}
+.stage .pol img{aspect-ratio:1;object-fit:contain;background:#222}
+.stage .hand{font-size:38px;min-height:56px}
+.stamp{position:absolute;right:-12px;top:-18px;background:var(--acc);color:#1a1a2e;font:800 clamp(34px,5vw,54px)/1 Rubik,sans-serif;padding:10px 16px;border-radius:14px;transform:rotate(6deg);box-shadow:0 8px 20px #0005}
+.banner{font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.15}
+.banner small{display:block;font-size:18px;font-weight:500;color:var(--soft);margin-top:8px}
+.tlwrap{margin-top:26px}
+.tlwrap h3{font-size:20px;margin-bottom:12px}
+.tline{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.tcard{width:112px;padding:6px 6px 0}
+.tcard img{aspect-ratio:1}
+.tcard .hand{font-size:26px;padding:2px 0 4px}
+.slot{width:52px;min-height:150px;padding:4px;border:3px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow-wrap:anywhere;line-height:1.1}
+.slot:disabled{opacity:1;cursor:default}
+.slot.can{border-color:var(--acc)}
+.slot.can:hover{background:#ffd23f33}
+.slot.pick{background:var(--pink);border:3px solid var(--pink);color:#fff}
+.slot.steal{background:var(--paper);border:3px solid var(--paper);color:#1a1a2e}
+.slot.sel{background:var(--acc);border:3px solid var(--acc);color:#1a1a2e}
+.slot.right{outline:4px solid #2fbf71;outline-offset:2px}
+.side h3{font-size:20px;margin:0 0 10px}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--panel);font-size:18px}
+.board li.on{background:var(--paper);color:#1a1a2e}
+.board .bar{grid-column:1/-1;height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}
+.on .bar{background:#1a1a2e1f}
+.board .bar i{display:block;height:100%;background:var(--acc)}
+.on .bar i{background:#c0204a}
+.board .tk{font-size:14px;letter-spacing:2px;color:var(--acc)}
+.on .tk{color:#c0204a}
+.localbox{background:var(--panel);border-radius:14px;padding:14px;margin-top:16px;display:grid;gap:10px}
+.localbox label{display:grid;gap:4px;font-weight:500}
+.gbtns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.gbtns button{flex:1 1 auto;min-height:56px;font-size:19px}
+@media(max-width:980px){.gmain{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.myst{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="game" class="view wrap" hidden>
+  <button class="back" id="gBack">← Back to lobby</button>
+  <div class="gtop">
+    <div><h2 id="gTurn">Turn</h2><p id="gWhat"></p></div>
+    <div class="timer" id="gTimer" hidden></div>
+  </div>
+  <div class="gmain">
+    <div>
+      <div class="myst">
+        <div class="stage">
+          <div class="pol"><img id="gImg" alt="The mystery photo"><div class="hand" id="gCap">?</div></div>
+          <div class="stamp" id="gStamp" hidden></div>
+        </div>
+        <div class="banner" id="gBanner" aria-live="polite"></div>
+      </div>
+      <div class="tlwrap">
+        <h3 id="gTlHead">Timeline</h3>
+        <div class="tline" id="gTl"></div>
+      </div>
+      <div class="localbox" id="gLocalPlace" hidden>
+        <b id="gLPHead">Placing for</b>
+        <span class="muted">Tap a dashed spot in the timeline above, then lock it in.</span>
+        <label>Exact year guess for a bonus token (optional)<input id="gLPYear" inputmode="numeric" maxlength="4" placeholder="Year"></label>
+        <button class="go" id="gLPLock" disabled>Lock it in</button>
+      </div>
+      <div class="localbox" id="gLocalSteal" hidden>
+        <label>Steal for a player without a phone<select id="gLSWho"></select></label>
+        <span class="muted">Pick who's stealing, then tap the spot they choose.</span>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Timelines <span class="muted" id="gGoal" style="font-weight:400"></span></h3>
+      <ol class="board" id="gBoard"></ol>
+      <div class="gbtns">
+        <button class="go" id="gRevealBtn" hidden>Reveal the year</button>
+        <button class="go" id="gNextBtn" hidden>Next turn</button>
+        <button id="gSkipBtn" hidden>Skip this turn</button>
+        <button id="gEndBtn">End game</button>
+      </div>
+      <p class="muted" style="font-size:14px;margin-top:14px">Join code <b id="gCode" style="color:var(--acc)"></b></p>
+    </div>
+  </div>
+</main>
+
+<style>
+#final{padding-bottom:60px;text-align:center}
+#final h2{font-size:clamp(36px,6vw,60px);margin:10px 0 6px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:640px;margin:30px auto}
+.podium div{background:var(--paper);color:#1a1a2e;border-radius:14px 14px 0 0;padding:14px 8px;display:flex;flex-direction:column;justify-content:flex-end}
+.podium .n{font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.podium .s{font-size:15px;color:#555}
+.podium .pl{font-family:Caveat,cursive;font-size:44px;line-height:1;color:#c0204a}
+.podium .p1{height:220px;background:var(--acc)}.podium .p2{height:170px}.podium .p3{height:130px}
+#final .board{max-width:520px;margin:0 auto;text-align:start}
+#final .gbtns{justify-content:center;max-width:520px;margin:24px auto 0}
+#final .tlwrap{text-align:start}
+</style>
+<main id="final" class="view wrap" hidden>
+  <div style="text-align:start"><button class="back" data-back="lobby">← Back to lobby</button></div>
+  <h2 id="fTitle">That's a wrap!</h2>
+  <p class="muted" id="fSub"></p>
+  <div class="podium" id="podium"></div>
+  <ol class="board" id="fBoard"></ol>
+  <div class="gbtns"><button class="go" id="againBtn">Play again</button></div>
+  <div class="tlwrap"><h3 id="fTlHead"></h3><div class="tline" id="fTl"></div></div>
+</main>
+
+<style>
+#play{max-width:520px;margin:0 auto;padding:0 18px 40px;text-align:center}
+#play h2{font-size:30px;margin:10px 0 6px}
+#play .sub{color:var(--soft);font-size:17px;margin:0 0 14px}
+#pJoin{display:grid;gap:12px}
+#pJoin label{display:grid;gap:6px;font-weight:700;text-align:start}
+#pJoin input{font-size:22px;min-height:60px;text-align:center}
+#pCode{text-transform:uppercase;letter-spacing:6px;font-weight:800}
+#pJoin button.go{min-height:60px;font-size:22px}
+#pJoinMsg{color:var(--acc);min-height:1.5em}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.stats span{background:var(--panel);border-radius:999px;padding:4px 14px;font-weight:700}
+.stats .tm{background:var(--acc);color:#1a1a2e}
+#pImgWrap{margin:8px auto 16px;max-width:300px;transform:rotate(-1.5deg)}
+#pImgWrap img{aspect-ratio:1;object-fit:contain;background:#222}
+#pImgWrap .hand{min-height:10px}
+#pBig{font-family:Caveat,cursive;font-size:100px;line-height:1;color:var(--acc)}
+#pRes{font-size:22px;font-weight:800;margin:6px 0 14px}
+.ptl{display:grid;gap:6px;text-align:start;margin:10px 0}
+.ptl .slot{width:100%;min-height:48px;flex-direction:row;font-size:15px}
+.ptl .tc{display:flex;align-items:center;gap:12px;background:var(--paper);color:#1a1a2e;border-radius:10px;padding:6px}
+.ptl .tc img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#ddd}
+.ptl .tc .hand{font-size:32px}
+#pExact{display:grid;gap:4px;margin:10px 0 0;text-align:start;font-weight:500}
+#pExact input{font-size:22px;text-align:center}
+.pbtns{display:grid;gap:10px;margin-top:12px}
+.pbtns button{min-height:62px;font-size:22px}
+#pMini{list-style:none;padding:0;margin:20px 0 0;text-align:start;display:grid;gap:4px}
+#pMini li{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border-radius:10px;padding:8px 14px}
+#pMini li.me{background:var(--paper);color:#1a1a2e;font-weight:700}
+</style>
+<main id="play" class="view" hidden>
+  <div id="pJoin">
+    <div style="text-align:start"><button class="back" data-back="home">← Back</button></div>
+    <h2>Join the game</h2>
+    <label>Game code<input id="pCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
+    <label>Your name<input id="pName" maxlength="20" autocomplete="nickname" placeholder="Grandma Jo"></label>
+    <button class="go" id="pJoinBtn">Join</button>
+    <div id="pJoinMsg" aria-live="polite"></div>
+  </div>
+  <div id="pMain" hidden>
+    <div style="text-align:start"><button class="back" id="pLeave">← Leave game</button></div>
+    <div class="stats" id="pStats"></div>
+    <h2 id="pHead">You're in!</h2>
+    <p class="sub" id="pSub">Waiting for the host to start.</p>
+    <div id="pImgWrap" class="pol" hidden><img id="pImg" alt="The mystery photo"><div class="hand"></div></div>
+    <div id="pReveal" hidden><div id="pBig"></div><div id="pRes"></div></div>
+    <div class="ptl" id="pTl"></div>
+    <label id="pExact" hidden>Exact year? Get it right for a bonus token (optional)<input id="pExactIn" inputmode="numeric" maxlength="4" placeholder="Year"></label>
+    <div class="pbtns">
+      <button class="go" id="pLock" hidden disabled>Lock it in</button>
+      <button class="go" id="pSteal" hidden disabled>Steal here (1 token)</button>
+      <button id="pPass" hidden>Pass</button>
+    </div>
+    <ol id="pMini"></ol>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ======================================================================
+   Throwback: a Hitster-style family photo game.
+   Photos live in the photos/ folder of this GitHub repository, sorted
+   into folders by year (photos/1994/beach.jpg) or named with the year
+   first (photos/1994 beach.jpg). Phones connect straight to the host's
+   browser with PeerJS; no accounts needed.
+   ====================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=n=>String(n||'').trim().toLowerCase().slice(0,20);
+const NOW_Y=new Date().getFullYear();
+const MAXTOK=5;
+const PREFIX='throwback-fam-';
+const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let photos={};          // path -> {url, year, caption}
+let online=new Set();   // player keys with an open connection
+let role=null,view='home';
+let S=fresh();
+let me={name:store.get('tb-name')||'',code:store.get('tb-code')||'',slot:null,acted:-1,turnSeen:-1};
+let lastPub='',lastSig='',G=null;
+
+function fresh(){return{phase:'lobby',players:{},hidden:{},order:[],turn:0,turnN:0,deck:[],cur:null,place:null,steals:[],acted:{},elig:[],shownTL:[],res:null,goal:10,placeSecs:0,stealSecs:15,endAt:0,played:[],lSel:null,lPick:null,code:''}}
+const yr=id=>photos[id]?.year??0;
+const urlOf=id=>photos[id]?.url||'';
+
+/* ---------- repository location ---------- */
+function repoInfo(){
+  const m=location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if(!m)return null;
+  const owner=m[1],seg=location.pathname.split('/').filter(Boolean)[0];
+  const repo=seg&&!/\.html?$/i.test(seg)?seg:owner+'.github.io';
+  return{owner,repo};
+}
+
+/* ---------- views ---------- */
+function show(v){
+  view=v;
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==v);
+  $('#nav').hidden=role!=='host'||v==='home';
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===v||(b.dataset.go==='lobby'&&(v==='game'||v==='final')))));
+  if(v==='photos')renderPhotos();
+  if(v==='lobby')renderLobby();
+  if(v==='game')renderGame();
+  if(v==='final')renderFinal();
+  if(v==='play')renderPlay(true);
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-back]');
+  if(k){const v=k.dataset.back;
+    if(v==='home'){goHome();return}
+    if(v==='lobby'&&S.phase==='final'){S.phase='lobby';pub()}
+    show(v);return}
+  const b=e.target.closest('[data-go]');if(!b)return;
+  const g=b.dataset.go;
+  if(g==='lobby'&&S.phase!=='lobby'&&S.phase!=='final'){show('game');return}
+  if(g==='lobby'&&S.phase==='final'){S.phase='lobby';pub()}
+  show(g);
+});
+function goHome(){
+  if(role==='player')leaveGame();
+  if(role==='host'){stopHosting()}
+  role=null;netStatus('');show('home');
+}
+$('#hostBtn').onclick=()=>{role='host';startHosting();show(S.phase==='lobby'?(Object.keys(photos).length?'lobby':'photos'):S.phase==='final'?'final':'game')};
+$('#joinBtn').onclick=()=>{role='player';show('play')};
+function netStatus(t){$('#net').hidden=!t;$('#net').textContent=t}
+
+/* ---------- photos from GitHub ---------- */
+const OK_EXT=/\.(jpe?g|png|gif|webp)$/i;
+const CAMERA=/^(img|dsc|dscn|pxl|dcim|photo|image|screenshot|whatsapp|mvimg|p\d)[\s_-]*[\d_-]+/i;
+let skipped=0,loadMsg='';
+function parsePaths(paths){
+  const out={};skipped=0;
+  for(const p of paths){
+    if(!/^photos\//i.test(p))continue;
+    const parts=p.split('/');const file=parts[parts.length-1];
+    if(!OK_EXT.test(file)){if(/\.(heic|heif)$/i.test(file))skipped++;continue}
+    let year=null,name=file.replace(OK_EXT,'');
+    for(let i=parts.length-2;i>=1;i--){const m=parts[i].match(/^(\d{4})\b/);if(m){year=+m[1];break}}
+    const fm=name.match(/^(\d{4})(?:[\s_\-.]+|$)(.*)$/);
+    if(fm){if(!year)year=+fm[1];name=fm[2]}
+    if(!(year>=1800&&year<=NOW_Y)){skipped++;continue}
+    const cap=CAMERA.test(name)||/^[\d_\-\s.]*$/.test(name)?'':name.replace(/_/g,' ').trim();
+    out[p]={url:parts.map(encodeURIComponent).join('/'),year,caption:cap.slice(0,80)};
+  }
+  return out;
+}
+async function loadPhotos(){
+  $('#libStatus').textContent='Looking for photos…';
+  let paths=null;const ri=repoInfo();
+  if(ri){
+    try{
+      const r=await fetch(`https://api.github.com/repos/${ri.owner}/${ri.repo}/git/trees/HEAD?recursive=1`,{cache:'no-store'});
+      if(r.ok){const j=await r.json();paths=(j.tree||[]).filter(x=>x.type==='blob').map(x=>x.path);store.set('tb-paths',JSON.stringify(paths));loadMsg=''}
+      else loadMsg=r.status===403?'GitHub is limiting how often the photo list can be checked. Showing the last list; try again in a while.':'Couldn\'t read the photo list from GitHub.';
+    }catch(e){loadMsg='Couldn\'t reach GitHub. Showing the last photo list.'}
+    if(!paths){try{paths=JSON.parse(store.get('tb-paths')||'null')}catch(e){}}
+    $('#upLink').href=`https://github.com/${ri.owner}/${ri.repo}/upload/HEAD/photos`;
+  }
+  if(!paths){try{const r=await fetch('photos.json',{cache:'no-store'});if(r.ok)paths=await r.json()}catch(e){}}
+  photos=parsePaths(Array.isArray(paths)?paths:[]);
+  renderPhotos();if(view==='lobby')renderLobby();if(view==='game')renderGame();
+}
+$('#reload').onclick=loadPhotos;
+function renderPhotos(){
+  const L=Object.entries(photos).map(([id,p])=>({id,...p})).sort((a,b)=>a.year-b.year||a.id.localeCompare(b.id));
+  $('#libCount').textContent=L.length?`${L.length} photo${L.length>1?'s':''}`:'';
+  $('#libStatus').textContent=(loadMsg?loadMsg+' ':'')+(skipped?`${skipped} file${skipped>1?'s were':' was'} skipped (HEIC photos, or no year in the folder or file name).`:'')+(L.length?'':(repoInfo()?' No photos yet.':' Open this game from its GitHub Pages address to load photos.'));
+  const by={};L.forEach(p=>(by[p.year]=by[p.year]||[]).push(p));
+  $('#years').innerHTML=Object.keys(by).sort().map(y=>`<section class="yearblock"><h3>${esc(y)}</h3><div class="grid">${by[y].map(p=>`<div class="pol"><img loading="lazy" src="${esc(p.url)}" alt="Photo from ${esc(y)}"><div class="cap">${esc(p.caption)}</div></div>`).join('')}</div></section>`).join('');
+}
+
+/* ---------- networking: host ---------- */
+let hpeer=null,conns=new Map(),idRetries=0;
+function makeCode(){let c='';for(let i=0;i<4;i++)c+=LETTERS[Math.floor(Math.random()*LETTERS.length)];return c}
+function startHosting(){
+  if(hpeer&&!hpeer.destroyed)return;
+  if(!window.Peer){netStatus('Connection library didn\'t load');return}
+  if(!S.code)S.code=makeCode();
+  save();
+  netStatus('Connecting…');
+  hpeer=new Peer(PREFIX+S.code.toLowerCase(),{debug:0});
+  hpeer.on('open',()=>{idRetries=0;netStatus('Ready for phones');renderLobby();pub(true)});
+  hpeer.on('connection',c=>{
+    conns.set(c.peer,{c,k:null});
+    c.on('open',()=>{if(lastPub)safeSend(c,{g:JSON.parse(lastPub)})});
+    c.on('data',d=>onHostMsg(c,d));
+    const gone=()=>{conns.delete(c.peer);refreshOnline()};
+    c.on('close',gone);c.on('error',gone);
+  });
+  hpeer.on('disconnected',()=>{netStatus('Reconnecting…');setTimeout(()=>{if(hpeer&&!hpeer.destroyed)hpeer.reconnect()},1500)});
+  hpeer.on('error',e=>{
+    if(e.type==='unavailable-id'){
+      // The code may still be held by this screen's last session for a few seconds.
+      hpeer.destroy();hpeer=null;
+      if(++idRetries<8){netStatus('Getting the game code…');setTimeout(startHosting,3000)}
+      else{S.code=makeCode();idRetries=0;startHosting()}
+    }else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){netStatus('Connection trouble, retrying…')}
+  });
+}
+function stopHosting(){conns.forEach(x=>x.c.close());conns.clear();if(hpeer){hpeer.destroy();hpeer=null}refreshOnline()}
+function safeSend(c,m){try{if(c.open)c.send(m)}catch(e){}}
+function refreshOnline(){
+  online=new Set([...conns.values()].map(x=>x.k).filter(Boolean));
+  if(view==='lobby')renderLobby();if(view==='game')renderGame();
+}
+function onHostMsg(c,d){
+  if(!d||typeof d!=='object')return;
+  const x=conns.get(c.peer);if(!x)return;
+  if(typeof d.hello==='string'){
+    const name=d.hello.trim().slice(0,20);if(!name)return;
+    const k=key(name);
+    if(S.hidden[k]){safeSend(c,{kicked:true});return}
+    x.k=k;
+    if(!S.players[k]){
+      S.players[k]={name,tl:[],tokens:2};
+      if(S.phase!=='lobby'&&S.phase!=='final'&&S.deck.length){S.players[k].tl=[S.deck.pop()];S.order.push(k)}
+    }
+    refreshOnline();pub(true);return;
+  }
+  const k=x.k;if(!k)return;
+  if(d.act&&S.phase==='place'&&k===activeK()&&d.act.t===S.turnN){
+    lockPlace(Number.isInteger(d.act.slot)?d.act.slot:null,Number.isInteger(d.act.y)?d.act.y:null);return;
+  }
+  if(d.steal&&S.phase==='steal'&&d.steal.t===S.turnN&&!S.acted[k]&&k!==activeK()){
+    if(d.steal.pass)S.acted[k]=true;else if(!trySteal(k,d.steal.slot))S.acted[k]=true;
+    renderGame();pub();
+  }
+}
+function save(){try{store.set('tb-host',JSON.stringify(S))}catch(e){}}
+
+/* ---------- networking: phone ---------- */
+let ppeer=null,pconn=null,retryT=null,leaving=false;
+function joinGame(){
+  leaving=false;
+  if(!window.Peer){$('#pJoinMsg').textContent='Connection library didn\'t load. Check your internet and reload.';return}
+  if(ppeer&&!ppeer.destroyed){connectHost();return}
+  $('#pJoinMsg').textContent='Connecting…';
+  ppeer=new Peer({debug:0});
+  ppeer.on('open',connectHost);
+  ppeer.on('disconnected',()=>{if(!leaving)setTimeout(()=>ppeer&&!ppeer.destroyed&&ppeer.reconnect(),1500)});
+  ppeer.on('error',e=>{
+    if(e.type==='peer-unavailable'){
+      if(!G){$('#pJoinMsg').textContent=`No game found with code ${me.code}. Check the code on the big screen.`;netStatus('')}
+      else{netStatus('Looking for the host…');retry()}
+    }else{netStatus('Connection trouble, retrying…');retry()}
+  });
+}
+function connectHost(){
+  if(leaving||!ppeer||ppeer.destroyed)return;
+  try{pconn?.close()}catch(e){}
+  const c=ppeer.connect(PREFIX+me.code.toLowerCase(),{reliable:true});pconn=c;
+  c.on('open',()=>{netStatus('Connected');safeSend(c,{hello:me.name});$('#pJoinMsg').textContent='';renderPlay(true)});
+  c.on('data',d=>{
+    if(d&&d.kicked){$('#pJoinMsg').textContent='The host removed this name from the game.';leaveGame();return}
+    if(d&&d.g){G=d.g;renderPlay()}
+  });
+  c.on('close',()=>{if(c===pconn&&!leaving){netStatus('Reconnecting…');retry()}});
+}
+function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!leaving)connectHost()},2500)}
+function sendHost(m){if(pconn&&pconn.open)safeSend(pconn,m);else{netStatus('Not connected yet');retry()}}
+function leaveGame(){
+  leaving=true;clearTimeout(retryT);
+  try{pconn?.close()}catch(e){}pconn=null;
+  if(ppeer){ppeer.destroy();ppeer=null}
+  G=null;joined=false;netStatus('');renderPlay(true);
+}
+let joined=false;
+$('#pJoinBtn').onclick=()=>{
+  const code=$('#pCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+  const n=$('#pName').value.trim().slice(0,20);
+  if(code.length!==4){$('#pJoinMsg').textContent='The game code is 4 letters, shown on the big screen.';return}
+  if(!n){$('#pJoinMsg').textContent='Type your name.';return}
+  me.code=code;me.name=n;store.set('tb-code',code);store.set('tb-name',n);
+  joined=true;renderPlay(true);joinGame();
+};
+$('#pLeave').onclick=()=>{leaveGame();goHome()};
+
+/* ---------- lobby ---------- */
+function eligible(){return Object.keys(photos)}
+function board(){return Object.entries(S.players).map(([k,p])=>({k,...p,tl:p.tl||[],tokens:p.tokens??0})).sort((a,b)=>b.tl.length-a.tl.length||b.tokens-a.tokens||a.name.localeCompare(b.name))}
+function joinURL(){return location.origin+location.pathname+'#'+S.code}
+let qrFor='';
+function renderLobby(){
+  const B=board();
+  $('#codeBig').textContent=S.code||'····';$('#gCode').textContent=S.code;
+  $('#joinUrl').textContent=(location.host+location.pathname).replace(/\/$/,'');
+  if(S.code&&qrFor!==S.code&&window.qrcode){const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});qrFor=S.code}
+  $('#pCount').textContent=B.length?`(${B.length})`:'';
+  $('#plist').innerHTML=B.length?B.map(p=>`<span class="chip"><span class="dot ${p.local?'loc':online.has(p.k)?'':'off'}"></span>${esc(p.name)}<button data-kick="${esc(p.k)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join(''):'<span class="muted">Nobody yet. Players appear here as they join.</span>';
+  const n=eligible().length,needN=B.length*S.goal;
+  $('#eligible').textContent=!n?'No photos found yet. Add some on the Photos page.':`${n} photo${n>1?'s':''} ready.`+(B.length&&n<needN?` For ${B.length} players racing to ${S.goal}, around ${needN} photos keeps the game going; otherwise it ends when they run out.`:'');
+  $('#optGoal').value=String(S.goal);$('#optPlace').value=String(S.placeSecs);$('#optSteal').value=String(S.stealSecs);
+  $('#startBtn').disabled=!B.length||n<B.length+1;
+  $('#lobbyMsg').textContent=B.length&&n<B.length+1?'You need at least one more photo than players.':'';
+}
+$('#plist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-kick]');if(!b)return;const k=b.dataset.kick;
+  delete S.players[k];S.order=S.order.filter(x=>x!==k);S.hidden[k]=true;
+  conns.forEach(x=>{if(x.k===k)safeSend(x.c,{kicked:true})});
+  renderLobby();pub();
+});
+$('#addLocal').addEventListener('submit',e=>{e.preventDefault();const n=$('#localName').value.trim().slice(0,20);if(!n)return;const k=key(n);delete S.hidden[k];S.players[k]=S.players[k]||{name:n,tl:[],tokens:2};S.players[k].local=true;$('#localName').value='';renderLobby();pub()});
+$('#optGoal').onchange=e=>{S.goal=+e.target.value;renderLobby();save()};
+$('#optPlace').onchange=e=>{S.placeSecs=+e.target.value;save()};
+$('#optSteal').onchange=e=>{S.stealSecs=+e.target.value;save()};
+$('#newCode').onclick=()=>{stopHosting();S.code=makeCode();qrFor='';startHosting();renderLobby()};
+$('#startBtn').onclick=startGame;
+$('#againBtn').onclick=startGame;
+
+/* ---------- game rules ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const activeK=()=>S.order[S.turn%Math.max(1,S.order.length)];
+const sortTL=tl=>tl.sort((a,b)=>yr(a)-yr(b));
+function fits(tl,slot,y){
+  if(!Number.isInteger(slot)||slot<0||slot>tl.length)return false;
+  return(slot===0||yr(tl[slot-1])<=y)&&(slot===tl.length||y<=yr(tl[slot]));
+}
+function startGame(){
+  S.deck=shuffle(eligible());
+  S.order=shuffle(Object.keys(S.players));
+  S.played=[];S.turn=0;
+  for(const k of S.order){const p=S.players[k];p.tl=S.deck.length?[S.deck.pop()]:[];p.tokens=2}
+  if(!S.deck.length){$('#lobbyMsg').textContent='Not enough photos for everyone.';return}
+  startTurn(true);show('game');
+}
+function startTurn(first){
+  if(!first)S.turn++;
+  if(!S.deck.length||!S.order.length){endGame();return}
+  S.turnN++;S.cur=S.deck.pop();S.place=null;S.steals=[];S.acted={};S.elig=[];S.res=null;S.shownTL=[];S.lSel=null;S.lPick=null;
+  S.phase='place';S.endAt=S.placeSecs?Date.now()+S.placeSecs*1000:0;
+  $('#gLPYear').value='';
+  renderGame();pub();
+}
+function lockPlace(slot,y){
+  if(S.phase!=='place')return;
+  S.place={slot:Number.isInteger(slot)?slot:null,y:Number.isInteger(y)?y:null};
+  S.phase='steal';S.acted={};S.lSel=null;
+  const a=activeK();
+  S.elig=S.order.filter(k=>k!==a&&(S.players[k].tokens||0)>0&&online.has(k));
+  const localThieves=S.order.filter(k=>k!==a&&S.players[k].local&&(S.players[k].tokens||0)>0);
+  if(!S.elig.length&&!localThieves.length){reveal();return}
+  S.endAt=Date.now()+S.stealSecs*1000;
+  renderGame();pub();
+}
+function trySteal(k,slot){
+  const p=S.players[k];
+  if(S.phase!=='steal'||!p||k===activeK()||(p.tokens||0)<1||S.acted[k])return false;
+  const tl=S.players[activeK()].tl;
+  if(!Number.isInteger(slot)||slot<0||slot>tl.length||slot===S.place?.slot||S.steals.some(s=>s.slot===slot))return false;
+  p.tokens--;S.steals.push({k,slot});S.acted[k]=true;return true;
+}
+function reveal(){
+  if(S.phase!=='steal'&&S.phase!=='place')return;
+  const a=activeK(),ap=S.players[a],tl=ap.tl,y=yr(S.cur);
+  S.shownTL=tl.slice();
+  const res={how:'none',w:null,bonus:false};
+  if(S.place&&S.place.y===y){if(ap.tokens<MAXTOK){ap.tokens++;res.bonus=true}else res.bonus='max'}
+  if(S.place&&fits(tl,S.place.slot,y)){tl.push(S.cur);sortTL(tl);res.how='placed';res.w=a;res.slot=S.place.slot}
+  else{
+    const st=S.steals.find(s=>fits(tl,s.slot,y));
+    if(st){const sp=S.players[st.k];sp.tl.push(S.cur);sortTL(sp.tl);res.how='stolen';res.w=st.k;res.slot=st.slot}
+    else{for(let i=0;i<=tl.length;i++)if(fits(tl,i,y)){res.slot=i;break}}
+  }
+  S.played.push(S.cur);S.res=res;S.phase='reveal';
+  renderGame();pub();
+}
+function winner(){return board().find(p=>p.tl.length>=S.goal)}
+function next(){if(winner()||!S.deck.length)endGame();else startTurn()}
+function endGame(){S.phase='final';pub();show('final')}
+function resultText(){
+  const r=S.res;if(!r)return['',''];
+  const an=S.players[activeK()]?.name||'They';
+  const main=r.how==='placed'?`${an} got it right!`:r.how==='stolen'?`Stolen by ${S.players[r.w]?.name||'someone'}!`:S.place?.slot==null?`${an} ran out of time. Nobody gets it.`:'Wrong spot. Nobody gets it.';
+  const sub=(r.how==='placed'?`It goes in ${an}'s timeline.`:r.how==='stolen'?`${an} picked the wrong spot, so it goes in their timeline instead.`:'The photo is out of the game.')+(r.bonus===true?` Plus ${an} guessed the exact year: +1 token!`:r.bonus==='max'?` ${an} guessed the exact year too (already at ${MAXTOK} tokens).`:'');
+  return[main,sub];
+}
+$('#gRevealBtn').onclick=()=>{if(S.phase==='place')lockPlace(null,null);else reveal()};
+$('#gNextBtn').onclick=next;
+$('#gSkipBtn').onclick=()=>{if(S.phase!=='place')return;S.deck.unshift(S.cur);startTurn()};
+function twoTap(b,label,fn){
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent=label;setTimeout(()=>{delete b.dataset.sure;b.textContent=b.dataset.orig},3000);return}
+  delete b.dataset.sure;b.textContent=b.dataset.orig;fn();
+}
+$('#gEndBtn').dataset.orig='End game';$('#gBack').dataset.orig='← Back to lobby';
+$('#gEndBtn').onclick=e=>twoTap(e.currentTarget,'Tap again to end',endGame);
+$('#gBack').onclick=e=>twoTap(e.currentTarget,'Tap again to end this game',()=>{S.phase='lobby';pub();show('lobby')});
+
+/* ---------- timeline drawing (host and phone) ---------- */
+// cards: [[year,url]]; o: {v:vertical, pick, pickName, steals:[[name,slot]], sel, can:fn(slot)->bool, right}
+function tlHTML(cards,o){
+  let h='';
+  const slot=i=>{
+    const labels=[];let cls='';
+    if(o.pick===i){cls='pick';labels.push(o.pickName||'Pick')}
+    const st=(o.steals||[]).filter(s=>s[1]===i);
+    if(st.length){if(!cls)cls='steal';st.forEach(s=>labels.push('Steal: '+s[0]))}
+    if(o.sel===i){cls='sel';labels.push(o.v?'Your pick':'Picked')}
+    const can=!!o.can&&o.can(i);
+    if(can&&!cls)cls='can';
+    if(o.right===i)cls+=' right';
+    const txt=labels.length?labels.map(esc).join(o.v?' · ':'<br>'):(can?(o.v?(i===0?'Put it before':i===cards.length?'Put it after':'Put it between'):'Here'):'');
+    return`<button class="slot ${cls}" data-slot="${i}" ${can?'':'disabled'} aria-label="Spot ${i+1}">${txt}</button>`;
+  };
+  cards.forEach((c,i)=>{
+    h+=slot(i);
+    h+=o.v?`<div class="tc"><img src="${esc(c[1])}" alt=""><span class="hand">${esc(c[0])}</span></div>`:`<div class="pol tcard"><img src="${esc(c[1])}" alt="Photo from ${esc(c[0])}"><div class="hand">${esc(c[0])}</div></div>`;
+  });
+  return h+slot(cards.length);
+}
+const cardsOf=tl=>tl.map(id=>[yr(id),urlOf(id)]);
+
+/* ---------- host game screen ---------- */
+function left(){return(S.phase==='place'||S.phase==='steal')&&S.endAt?Math.max(0,Math.ceil((S.endAt-Date.now())/1000)):null}
+function renderGame(){
+  if(view!=='game')return;
+  const a=activeK(),ap=S.players[a];if(!ap)return;
+  const ph=S.phase,cur=photos[S.cur]||{};
+  $('#gTurn').textContent=`${ap.name}'s turn`;
+  $('#gWhat').textContent=ph==='place'?(ap.local?`${ap.name}, where does this photo go? Tap a spot below.`:`${ap.name} is choosing a spot on their phone.`):ph==='steal'?'Steal time! Spend a token to pick a different spot.':'';
+  const t=left();$('#gTimer').hidden=t===null;$('#gTimer').textContent=t??'';$('#gTimer').classList.toggle('low',t!==null&&t<=5);
+  const img=$('#gImg');if(cur.url&&img.getAttribute('src')!==cur.url)img.src=cur.url;
+  const rev=ph==='reveal';
+  $('#gStamp').hidden=!rev;$('#gStamp').textContent=cur.year??'';
+  $('#gCap').textContent=rev?(cur.caption||cur.year||''):'?';
+  const[m,s]=rev?resultText():ph==='steal'&&S.place?.slot==null?[`${ap.name} ran out of time.`,'Anyone with a token can still steal it.']:['',''];
+  $('#gBanner').innerHTML=m?`${esc(m)}<small>${esc(s)}</small>`:'';
+  $('#gTlHead').textContent=`${ap.name}'s timeline`;
+  const tl=rev?S.shownTL:ap.tl;
+  const thief=S.lSel;
+  $('#gTl').innerHTML=tlHTML(cardsOf(tl),{
+    pick:S.place?.slot??null,pickName:ap.name,
+    steals:S.steals.map(x=>[S.players[x.k]?.name||'?',x.slot]),
+    sel:ph==='place'&&ap.local?S.lPick:null,
+    right:rev?S.res?.slot:null,
+    can:i=>(ph==='place'&&ap.local)||(ph==='steal'&&!!thief&&i!==S.place?.slot&&!S.steals.some(x=>x.slot===i))
+  });
+  $('#gLocalPlace').hidden=!(ph==='place'&&ap.local);
+  $('#gLPHead').textContent=`Placing for ${ap.name}`;
+  $('#gLPLock').disabled=!Number.isInteger(S.lPick);
+  const lt=S.order.filter(k=>k!==a&&S.players[k].local&&(S.players[k].tokens||0)>0&&!S.acted[k]);
+  $('#gLocalSteal').hidden=!(ph==='steal'&&lt.length);
+  const sw=$('#gLSWho');
+  const opts='<option value="">Choose a player</option>'+lt.map(k=>`<option value="${esc(k)}">${esc(S.players[k].name)} (${S.players[k].tokens} token${S.players[k].tokens>1?'s':''})</option>`).join('');
+  if(sw.dataset.o!==opts){sw.innerHTML=opts;sw.dataset.o=opts;sw.value=thief||''}
+  $('#gGoal').textContent=`(first to ${S.goal})`;$('#gCode').textContent=S.code;
+  $('#gBoard').innerHTML=S.order.map(k=>{const p=S.players[k];if(!p)return'';return`<li class="${k===a?'on':''}"><span>${esc(p.name)}${!p.local&&!online.has(k)?' <span class="muted" style="font-size:13px">(away)</span>':''}</span><b>${p.tl.length}/${S.goal}</b><span class="tk" title="Tokens">${'●'.repeat(p.tokens||0)||'no tokens'}</span><span></span><div class="bar"><i style="width:${Math.min(100,p.tl.length/S.goal*100)}%"></i></div></li>`}).join('');
+  $('#gRevealBtn').hidden=rev;$('#gRevealBtn').textContent=ph==='place'?'Skip to steals':'Reveal the year';
+  $('#gNextBtn').hidden=!rev;$('#gNextBtn').textContent=winner()?'See who won':S.deck.length?'Next turn':'Finish the game';
+  $('#gSkipBtn').hidden=ph!=='place';
+}
+$('#gTl').addEventListener('click',e=>{
+  const b=e.target.closest('.slot');if(!b||b.disabled)return;
+  const i=+b.dataset.slot,ap=S.players[activeK()];
+  if(S.phase==='place'&&ap?.local){S.lPick=i;renderGame()}
+  else if(S.phase==='steal'&&S.lSel){if(trySteal(S.lSel,i)){S.lSel=null;$('#gLSWho').value='';renderGame();pub()}}
+});
+$('#gLSWho').onchange=e=>{S.lSel=e.target.value||null;renderGame()};
+$('#gLPLock').onclick=()=>{
+  if(!Number.isInteger(S.lPick))return;
+  const v=parseInt($('#gLPYear').value,10);
+  const p=S.lPick;S.lPick=null;lockPlace(p,v>=1800&&v<=NOW_Y?v:null);
+};
+function renderFinal(){
+  const B=board(),w=B[0];
+  $('#fTitle').textContent=w?`${w.name} wins!`:'That\'s a wrap!';
+  $('#fSub').textContent=w?`${w.tl.length} photo${w.tl.length===1?'':'s'} in the right order.`:'';
+  const pod=[B[1],B[0],B[2]],cls=['p2','p1','p3'],pl=['2nd','1st','3rd'];
+  $('#podium').innerHTML=pod.map((p,i)=>p?`<div class="${cls[i]}"><span class="pl">${pl[i]}</span><span class="n">${esc(p.name)}</span><span class="s">${p.tl.length} photos · ${p.tokens} tokens</span></div>`:'<span></span>').join('');
+  $('#fBoard').innerHTML=B.slice(3).map((p,i)=>`<li><span>${i+4}. ${esc(p.name)}</span><b>${p.tl.length}</b></li>`).join('');
+  $('#fTlHead').textContent=w?`${w.name}'s timeline`:'';
+  $('#fTl').innerHTML=w?cardsOf(w.tl).map(c=>`<div class="pol tcard"><img src="${esc(c[1])}" alt="Photo from ${esc(c[0])}"><div class="hand">${esc(c[0])}</div></div>`).join(''):'';
+}
+
+/* ---------- state sent to phones ---------- */
+function pub(force){
+  save();
+  if(role!=='host')return;
+  const a=activeK(),ap=S.players[a],ph=S.phase;
+  const g={ph,n:S.turnN,goal:S.goal,t:left()};
+  if(ap&&ph!=='lobby'&&ph!=='final'){
+    g.act=ap.name;g.a=urlOf(S.cur)||null;
+    g.tl=cardsOf(ph==='reveal'?S.shownTL:ap.tl);
+    g.pk=S.place?.slot??null;
+    g.st=S.steals.map(x=>[S.players[x.k]?.name||'?',x.slot]);
+    if(ph==='reveal'){const[m,s]=resultText();g.y=yr(S.cur);g.m=m;g.s=s;g.rs=S.res?.slot??null;g.c=photos[S.cur]?.caption||''}
+  }
+  g.b=board().map(p=>[p.name,p.tl.length,p.tokens||0]);
+  const s=JSON.stringify(g);if(s===lastPub&&!force)return;lastPub=s;
+  conns.forEach(x=>safeSend(x.c,{g}));
+}
+
+/* ---------- phone screen ---------- */
+$('#pTl').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||b.disabled)return;me.slot=+b.dataset.slot;renderPlay(true)});
+$('#pLock').onclick=()=>{
+  if(!G||G.ph!=='place'||!Number.isInteger(me.slot))return;
+  const v=parseInt($('#pExactIn').value,10);
+  me.acted=G.n;sendHost({act:{t:G.n,slot:me.slot,y:v>=1800&&v<=NOW_Y?v:null}});renderPlay(true);
+};
+$('#pSteal').onclick=()=>{if(!G||G.ph!=='steal'||!Number.isInteger(me.slot))return;me.acted=G.n;sendHost({steal:{t:G.n,slot:me.slot}});renderPlay(true)};
+$('#pPass').onclick=()=>{if(!G||G.ph!=='steal')return;me.acted=G.n;sendHost({steal:{t:G.n,pass:true}});renderPlay(true)};
+function renderPlay(force){
+  if(view!=='play')return;
+  $('#pJoin').hidden=joined;$('#pMain').hidden=!joined;
+  if(!joined)return;
+  const h=$('#pHead'),sub=$('#pSub'),g=G;
+  const hideAll=()=>{$('#pImgWrap').hidden=$('#pReveal').hidden=$('#pExact').hidden=$('#pLock').hidden=$('#pSteal').hidden=$('#pPass').hidden=true;$('#pTl').innerHTML=''};
+  const mk=key(me.name);
+  const B=Array.isArray(g?.b)?g.b.filter(x=>Array.isArray(x)):[];
+  const mine=B.find(x=>key(x[0])===mk);
+  $('#pStats').innerHTML=mine?`<span>${mine[1]}/${g.goal} photos</span><span>${mine[2]} token${mine[2]===1?'':'s'}</span>`+(g.t!=null?`<span class="tm">${g.t}s</span>`:''):'';
+  if(!g){h.textContent=`Hi ${me.name}!`;sub.textContent=`Connecting to game ${me.code}…`;hideAll();mini([]);return}
+  const myTurn=g.act&&key(g.act)===mk;
+  const acted=me.acted===g.n;
+  const tl=Array.isArray(g.tl)?g.tl.filter(c=>Array.isArray(c)):[];
+  const sig=JSON.stringify([g.ph,g.n,acted,me.slot,g.pk,g.st,tl.length,B.length]);
+  if(!force&&sig===lastSig)return;lastSig=sig;
+  if(g.n!==me.turnSeen){me.turnSeen=g.n;me.slot=null;$('#pExactIn').value=''}
+  hideAll();
+  if(g.ph==='lobby'){h.textContent=`You're in, ${me.name}!`;sub.textContent='Watch the big screen. The game starts soon.';mini(B.map(x=>[x[0],'']));return}
+  if(g.ph==='final'){
+    const rank=mine?B.indexOf(mine)+1:null;
+    h.textContent=rank===1?'You won!':rank?`You finished #${rank}`:'Game over';
+    sub.textContent='Thanks for playing!';mini(B.map(x=>[x[0],x[1]+' photos']));return;
+  }
+  const img=$('#pImg');if(g.a&&img.getAttribute('src')!==g.a)img.src=g.a;
+  $('#pImgWrap').hidden=!g.a;
+  const sts=Array.isArray(g.st)?g.st:[];
+  if(g.ph==='place'){
+    if(myTurn&&!acted){
+      h.textContent='Your turn!';sub.textContent='Where does this photo go in your timeline?';
+      $('#pTl').innerHTML=tlHTML(tl,{v:true,sel:me.slot,can:()=>true});
+      $('#pExact').hidden=false;$('#pLock').hidden=false;$('#pLock').disabled=!Number.isInteger(me.slot);
+    }else if(myTurn){h.textContent='Locked in!';sub.textContent='Now the others get a chance to steal.'}
+    else{h.textContent=`${g.act}'s turn`;sub.textContent=`${g.act} is placing the photo. Get ready to steal!`;$('#pTl').innerHTML=tlHTML(tl,{v:true})}
+    mini([]);
+  }else if(g.ph==='steal'){
+    const tokens=mine?mine[2]:0;
+    const pn=myTurn?'Your pick':g.act+"'s pick";
+    if(myTurn){h.textContent='Fingers crossed';sub.textContent='Others can steal it if they think your spot is wrong.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
+    else if(acted){h.textContent='Got it';sub.textContent='Waiting for the reveal.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
+    else if(tl.length+1<=sts.length+(Number.isInteger(g.pk)?1:0)){h.textContent='Every spot is taken';sub.textContent='Waiting for the reveal.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
+    else if(tokens<1){h.textContent=`${g.act} picked a spot`;sub.textContent='You have no tokens to steal with. Guess an exact year on your turn to earn one.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
+    else{
+      h.textContent='Steal it?';sub.textContent=g.pk==null?`${g.act} ran out of time. Pick a spot to steal it.`:`Think ${g.act} is wrong? Pick a different spot and spend 1 token.`;
+      const taken=i=>i===g.pk||sts.some(s=>s[1]===i);
+      $('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts,sel:me.slot,can:i=>!taken(i)});
+      $('#pSteal').hidden=false;$('#pSteal').disabled=!Number.isInteger(me.slot)||taken(me.slot);$('#pPass').hidden=false;
+    }
+    mini([]);
+  }else if(g.ph==='reveal'){
+    h.textContent=g.m||'The answer';sub.textContent=g.s||'';
+    $('#pReveal').hidden=false;$('#pBig').textContent=g.y??'';$('#pRes').textContent=g.c||'';
+    $('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:myTurn?'Your pick':g.act+"'s pick",steals:sts,right:g.rs});
+    mini(B.map(x=>[x[0],x[1]+'/'+g.goal]));
+  }
+}
+function mini(rows){
+  const mk=key(me.name);
+  $('#pMini').innerHTML=rows.slice(0,12).map(r=>`<li class="${key(r[0])===mk?'me':''}"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></li>`).join('');
+}
+
+/* ---------- loop ---------- */
+let lastT=null;
+setInterval(()=>{
+  if(role!=='host')return;
+  const t=left();
+  if(S.phase==='place'&&t===0){lockPlace(null,null);return}
+  if(S.phase==='steal'){
+    const localLeft=S.order.some(k=>k!==activeK()&&S.players[k].local&&(S.players[k].tokens||0)>0&&!S.acted[k]);
+    const allDone=S.elig.every(k=>S.acted[k]||!online.has(k));
+    const spots=(S.players[activeK()]?.tl.length||0)+1,taken=S.steals.length+(Number.isInteger(S.place?.slot)?1:0);
+    if(t===0||(allDone&&!localLeft)||taken>=spots){reveal();return}
+  }
+  if(t!==lastT){lastT=t;renderGame();pub()}
+},250);
+
+/* ---------- start ---------- */
+try{const saved=JSON.parse(store.get('tb-host')||'null');if(saved&&saved.goal)S=Object.assign(fresh(),saved)}catch(e){}
+$('#pName').value=me.name;
+const hashCode=location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g,'');
+if(hashCode.length===4){
+  $('#pCode').value=hashCode;
+  role='player';show('play');
+}else{$('#pCode').value=me.code;show('home')}
+loadPhotos();
+}
+</script>
+</body>
+</html>
