@@ -86,7 +86,7 @@ nav button[aria-current=true]{background:var(--acc);color:#1a1a2e;border-color:v
   </div>
   <div class="steps">
     <div><b>Start with one</b>Everyone gets one face-up photo with its year to start their timeline, plus 2 tokens.</div>
-    <div><b>Place it</b>On your turn, put the mystery photo before, after or between your photos. Right spot? You keep it.</div>
+    <div><b>Place it</b>On your turn, put the mystery photo before, after or between your photos. Right spot? You keep it. Sure it's the same year as one of them? Pick \u201cSame year\u201d for a bonus token.</div>
     <div><b>Steal it</b>Think they got it wrong? Spend a token to pick a different spot. If you're right and they're wrong, it's yours.</div>
     <div><b>Win</b>Guess the exact year on your turn for a bonus token. First to fill their timeline wins.</div>
   </div>
@@ -211,6 +211,9 @@ nav button[aria-current=true]{background:var(--acc);color:#1a1a2e;border-color:v
 .tcard{width:112px;padding:6px 6px 0}
 .tcard img{aspect-ratio:1}
 .tcard .hand{font-size:26px;padding:2px 0 4px}
+.tcol{display:flex;flex-direction:column;gap:6px;width:112px}
+.tcol .tcard{width:auto}
+.tline .slot.same{width:100%;min-height:40px;flex-direction:row}
 .slot{width:52px;min-height:150px;padding:4px;border:3px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow-wrap:anywhere;line-height:1.1}
 .slot:disabled{opacity:1;cursor:default}
 .slot.can{border-color:var(--acc)}
@@ -326,6 +329,9 @@ nav button[aria-current=true]{background:var(--acc);color:#1a1a2e;border-color:v
 .ptl .tc{display:flex;align-items:center;gap:12px;background:var(--paper);color:#1a1a2e;border-radius:10px;padding:6px}
 .ptl .tc img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#ddd}
 .ptl .tc .hand{font-size:32px}
+.ptl .tc .slot.same{width:auto;min-height:44px;margin-left:auto;padding:0 12px;font-size:14px;color:#1a1a2e;border-color:#1a1a2e55}
+.ptl .tc .slot.same.can{border-color:#c79a00;background:#fff4c2}
+.ptl .tc .slot.same.pick{color:#fff}
 #pExact{display:grid;gap:4px;margin:10px 0 0;text-align:start;font-weight:500}
 #pExact input{font-size:22px;text-align:center}
 .pbtns{display:grid;gap:10px;margin-top:12px}
@@ -539,7 +545,6 @@ function onHostMsg(c,d){
   if(typeof d.hello==='string'){
     const name=d.hello.trim().slice(0,20);if(!name)return;
     const k=key(name);
-    if(S.hidden[k]){safeSend(c,{kicked:true});return}
     x.k=k;
     if(!S.players[k]){
       S.players[k]={name,tl:[],tokens:2};
@@ -581,7 +586,7 @@ function connectHost(){
   const c=ppeer.connect(PREFIX+me.code.toLowerCase(),{reliable:true});pconn=c;
   c.on('open',()=>{netStatus('Connected');safeSend(c,{hello:me.name});$('#pJoinMsg').textContent='';renderPlay(true)});
   c.on('data',d=>{
-    if(d&&d.kicked){$('#pJoinMsg').textContent='The host removed this name from the game.';leaveGame();return}
+    if(d&&d.kicked){$('#pJoinMsg').textContent='The host took you out of the game. Tap Join to come back in.';leaveGame();return}
     if(d&&d.g){G=d.g;renderPlay()}
   });
   c.on('close',()=>{if(c===pconn&&!leaving){netStatus('Reconnecting…');retry()}});
@@ -625,8 +630,8 @@ function renderLobby(){
 }
 $('#plist').addEventListener('click',e=>{
   const b=e.target.closest('[data-kick]');if(!b)return;const k=b.dataset.kick;
-  delete S.players[k];S.order=S.order.filter(x=>x!==k);S.hidden[k]=true;
-  conns.forEach(x=>{if(x.k===k)safeSend(x.c,{kicked:true})});
+  delete S.players[k];S.order=S.order.filter(x=>x!==k);
+  conns.forEach(x=>{if(x.k===k){safeSend(x.c,{kicked:true});x.k=null;setTimeout(()=>{try{x.c.close()}catch(e){}},500)}});
   renderLobby();pub();
 });
 $('#addLocal').addEventListener('submit',e=>{e.preventDefault();const n=$('#localName').value.trim().slice(0,20);if(!n)return;const k=key(n);delete S.hidden[k];S.players[k]=S.players[k]||{name:n,tl:[],tokens:2};S.players[k].local=true;$('#localName').value='';renderLobby();pub()});
@@ -641,8 +646,12 @@ $('#againBtn').onclick=startGame;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const activeK=()=>S.order[S.turn%Math.max(1,S.order.length)];
 const sortTL=tl=>tl.sort((a,b)=>yr(a)-yr(b));
+// Spots 0..n are the gaps before, between and after the cards; 100+i means "same year as card i".
+const SAME=100;
+function validSlot(tl,s){return Number.isInteger(s)&&((s>=0&&s<=tl.length)||(s>=SAME&&s<SAME+tl.length))}
 function fits(tl,slot,y){
-  if(!Number.isInteger(slot)||slot<0||slot>tl.length)return false;
+  if(!validSlot(tl,slot))return false;
+  if(slot>=SAME)return yr(tl[slot-SAME])===y;
   return(slot===0||yr(tl[slot-1])<=y)&&(slot===tl.length||y<=yr(tl[slot]));
 }
 function startGame(){
@@ -676,7 +685,7 @@ function trySteal(k,slot){
   const p=S.players[k];
   if(S.phase!=='steal'||!p||k===activeK()||(p.tokens||0)<1||S.acted[k])return false;
   const tl=S.players[activeK()].tl;
-  if(!Number.isInteger(slot)||slot<0||slot>tl.length||slot===S.place?.slot||S.steals.some(s=>s.slot===slot))return false;
+  if(!validSlot(tl,slot)||slot===S.place?.slot||S.steals.some(s=>s.slot===slot))return false;
   p.tokens--;S.steals.push({k,slot});S.acted[k]=true;return true;
 }
 function reveal(){
@@ -691,6 +700,7 @@ function reveal(){
     if(st){const sp=S.players[st.k];sp.tl.push(S.cur);sortTL(sp.tl);res.how='stolen';res.w=st.k;res.slot=st.slot}
     else{for(let i=0;i<=tl.length;i++)if(fits(tl,i,y)){res.slot=i;break}}
   }
+  if(res.w&&res.slot>=SAME){const wp=S.players[res.w];if(wp.tokens<MAXTOK){wp.tokens++;res.same=true}else res.same='max'}
   S.played.push(S.cur);S.res=res;S.phase='reveal';
   renderGame();pub();
 }
@@ -700,8 +710,9 @@ function endGame(){S.phase='final';pub();show('final')}
 function resultText(){
   const r=S.res;if(!r)return['',''];
   const an=S.players[activeK()]?.name||'They';
-  const main=r.how==='placed'?`${an} got it right!`:r.how==='stolen'?`Stolen by ${S.players[r.w]?.name||'someone'}!`:S.place?.slot==null?`${an} ran out of time. Nobody gets it.`:'Wrong spot. Nobody gets it.';
-  const sub=(r.how==='placed'?`It goes in ${an}'s timeline.`:r.how==='stolen'?`${an} picked the wrong spot, so it goes in their timeline instead.`:'The photo is out of the game.')+(r.bonus===true?` Plus ${an} guessed the exact year: +1 token!`:r.bonus==='max'?` ${an} guessed the exact year too (already at ${MAXTOK} tokens).`:'');
+  const wn=S.players[r.w]?.name||'They';
+  const main=r.how==='placed'&&r.same?`${an} called the same year, and nailed it!`:r.how==='placed'?`${an} got it right!`:r.how==='stolen'?`Stolen by ${S.players[r.w]?.name||'someone'}!`:S.place?.slot==null?`${an} ran out of time. Nobody gets it.`:'Wrong spot. Nobody gets it.';
+  const sub=(r.how==='placed'?`It goes in ${an}'s timeline.`:r.how==='stolen'?`${an} picked the wrong spot, so it goes in their timeline instead.`:'The photo is out of the game.')+(r.bonus===true?` Plus ${an} guessed the exact year: +1 token!`:r.bonus==='max'?` ${an} guessed the exact year too (already at ${MAXTOK} tokens).`:'')+(r.same===true?` ${wn} picked "same year" correctly: +1 token!`:r.same==='max'?` ${wn} picked "same year" correctly (already at ${MAXTOK} tokens).`:'');
   return[main,sub];
 }
 $('#gRevealBtn').onclick=()=>{if(S.phase==='place')lockPlace(null,null);else reveal()};
@@ -718,9 +729,9 @@ $('#gBack').onclick=e=>twoTap(e.currentTarget,'Tap again to end this game',()=>{
 /* ---------- timeline drawing (host and phone) ---------- */
 // cards: [[year,url]]; o: {v:vertical, pick, pickName, steals:[[name,slot]], sel, can:fn(slot)->bool, right}
 function tlHTML(cards,o){
-  let h='';
+  let h='';const n=cards.length;
   const slot=i=>{
-    const labels=[];let cls='';
+    const same=i>=SAME,labels=[];let cls='';
     if(o.pick===i){cls='pick';labels.push(o.pickName||'Pick')}
     const st=(o.steals||[]).filter(s=>s[1]===i);
     if(st.length){if(!cls)cls='steal';st.forEach(s=>labels.push('Steal: '+s[0]))}
@@ -728,14 +739,17 @@ function tlHTML(cards,o){
     const can=!!o.can&&o.can(i);
     if(can&&!cls)cls='can';
     if(o.right===i)cls+=' right';
-    const txt=labels.length?labels.map(esc).join(o.v?' · ':'<br>'):(can?(o.v?(i===0?'Put it before':i===cards.length?'Put it after':'Put it between'):'Here'):'');
-    return`<button class="slot ${cls}" data-slot="${i}" ${can?'':'disabled'} aria-label="Spot ${i+1}">${txt}</button>`;
+    if(same&&!can&&!labels.length&&o.right!==i)return'';
+    const def=same?'Same year':o.v?(i===0?'Put it before':i===n?'Put it after':'Put it between'):'Here';
+    const txt=labels.length?labels.map(esc).join(o.v?' · ':'<br>'):(can?def:'');
+    const al=same?`Same year as the ${esc(cards[i-SAME][0])} photo`:`Spot ${i+1}`;
+    return`<button class="slot${same?' same':''} ${cls}" data-slot="${i}" ${can?'':'disabled'} aria-label="${al}">${same&&labels.length?'Same year · ':''}${txt}</button>`;
   };
   cards.forEach((c,i)=>{
     h+=slot(i);
-    h+=o.v?`<div class="tc"><img src="${esc(c[1])}" alt=""><span class="hand">${esc(c[0])}</span></div>`:`<div class="pol tcard"><img src="${esc(c[1])}" alt="Photo from ${esc(c[0])}"><div class="hand">${esc(c[0])}</div></div>`;
+    h+=o.v?`<div class="tc"><img src="${esc(c[1])}" alt=""><span class="hand">${esc(c[0])}</span>${slot(SAME+i)}</div>`:`<div class="tcol"><div class="pol tcard"><img src="${esc(c[1])}" alt="Photo from ${esc(c[0])}"><div class="hand">${esc(c[0])}</div></div>${slot(SAME+i)}</div>`;
   });
-  return h+slot(cards.length);
+  return h+slot(n);
 }
 const cardsOf=tl=>tl.map(id=>[yr(id),urlOf(id)]);
 
@@ -746,7 +760,7 @@ function renderGame(){
   const a=activeK(),ap=S.players[a];if(!ap)return;
   const ph=S.phase,cur=photos[S.cur]||{};
   $('#gTurn').textContent=`${ap.name}'s turn`;
-  $('#gWhat').textContent=ph==='place'?(ap.local?`${ap.name}, where does this photo go? Tap a spot below.`:`${ap.name} is choosing a spot on their phone.`):ph==='steal'?'Steal time! Spend a token to pick a different spot.':'';
+  $('#gWhat').textContent=ph==='place'?(ap.local?`${ap.name}, where does this photo go? Tap a spot below, or \u201cSame year\u201d under a photo.`:`${ap.name} is choosing a spot on their phone.`):ph==='steal'?'Steal time! Spend a token to pick a different spot.':'';
   const t=left();$('#gTimer').hidden=t===null;$('#gTimer').textContent=t??'';$('#gTimer').classList.toggle('low',t!==null&&t<=5);
   const img=$('#gImg');if(cur.url&&img.getAttribute('src')!==cur.url)img.src=cur.url;
   const rev=ph==='reveal';
@@ -857,7 +871,7 @@ function renderPlay(force){
   const sts=Array.isArray(g.st)?g.st:[];
   if(g.ph==='place'){
     if(myTurn&&!acted){
-      h.textContent='Your turn!';sub.textContent='Where does this photo go in your timeline?';
+      h.textContent='Your turn!';sub.textContent='Tap where it goes, or \u201cSame year\u201d next to a photo if you\u2019re sure (bonus token if right).';
       $('#pTl').innerHTML=tlHTML(tl,{v:true,sel:me.slot,can:()=>true});
       $('#pExact').hidden=false;$('#pLock').hidden=false;$('#pLock').disabled=!Number.isInteger(me.slot);
     }else if(myTurn){h.textContent='Locked in!';sub.textContent='Now the others get a chance to steal.'}
@@ -868,7 +882,7 @@ function renderPlay(force){
     const pn=myTurn?'Your pick':g.act+"'s pick";
     if(myTurn){h.textContent='Fingers crossed';sub.textContent='Others can steal it if they think your spot is wrong.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
     else if(acted){h.textContent='Got it';sub.textContent='Waiting for the reveal.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
-    else if(tl.length+1<=sts.length+(Number.isInteger(g.pk)?1:0)){h.textContent='Every spot is taken';sub.textContent='Waiting for the reveal.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
+    else if(tl.length*2+1<=sts.length+(Number.isInteger(g.pk)?1:0)){h.textContent='Every spot is taken';sub.textContent='Waiting for the reveal.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
     else if(tokens<1){h.textContent=`${g.act} picked a spot`;sub.textContent='You have no tokens to steal with. Guess an exact year on your turn to earn one.';$('#pTl').innerHTML=tlHTML(tl,{v:true,pick:g.pk,pickName:pn,steals:sts})}
     else{
       h.textContent='Steal it?';sub.textContent=g.pk==null?`${g.act} ran out of time. Pick a spot to steal it.`:`Think ${g.act} is wrong? Pick a different spot and spend 1 token.`;
@@ -898,7 +912,7 @@ setInterval(()=>{
   if(S.phase==='steal'){
     const localLeft=S.order.some(k=>k!==activeK()&&S.players[k].local&&(S.players[k].tokens||0)>0&&!S.acted[k]);
     const allDone=S.elig.every(k=>S.acted[k]||!online.has(k));
-    const spots=(S.players[activeK()]?.tl.length||0)+1,taken=S.steals.length+(Number.isInteger(S.place?.slot)?1:0);
+    const spots=(S.players[activeK()]?.tl.length||0)*2+1,taken=S.steals.length+(Number.isInteger(S.place?.slot)?1:0);
     if(t===0||(allDone&&!localLeft)||taken>=spots){reveal();return}
   }
   if(t!==lastT){lastT=t;renderGame();pub()}
@@ -944,7 +958,7 @@ let tx=null;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},
 $('#lb').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)lbStep(dx<0?1:-1)});
 
 /* ---------- start ---------- */
-try{const saved=JSON.parse(store.get('tb-host')||'null');if(saved&&saved.goal)S=Object.assign(fresh(),saved)}catch(e){}
+try{const saved=JSON.parse(store.get('tb-host')||'null');if(saved&&saved.goal)S=Object.assign(fresh(),saved,{hidden:{}})}catch(e){}
 $('#pName').value=me.name;
 const hashCode=location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g,'');
 if(hashCode.length===4){

@@ -1,6 +1,6 @@
 # Throwback
 
-A family photo game played like Hitster. Each player builds a timeline of family photos. On your turn, put the mystery photo before, after or between your photos. Others can spend tokens to steal it. First to fill their timeline wins.
+A family photo game played like Hitster. Each player builds a timeline of family photos. On your turn, put the mystery photo before, after or between your photos. If you're sure it's from the same year as one of your photos, pick "Same year" on that photo instead: get it right and you earn a bonus token. Others can spend tokens to steal it. First to fill their timeline wins.
 
 Phones join with a 4-letter code or a QR code. Players don't need any accounts.
 
