@@ -450,7 +450,7 @@ function parsePaths(paths){
     const fm=name.match(/^(\d{4})(?:[\s_\-.]+|$)(.*)$/);
     if(fm){if(!year)year=+fm[1];name=fm[2]}
     if(!(year>=1800&&year<=NOW_Y)){skipped++;continue}
-    const cap=CAMERA.test(name)||/^[\d_\-\s.]*$/.test(name)?'':name.replace(/_/g,' ').trim();
+    const cap=CAMERA.test(name)||/^[\d_\-\s.()]*$/.test(name)?'':name.replace(/_/g,' ').replace(/\s*\(\d+\)$/,'').trim();
     out[p]={url:parts.map(encodeURIComponent).join('/'),year,caption:cap.slice(0,80)};
   }
   return out;
